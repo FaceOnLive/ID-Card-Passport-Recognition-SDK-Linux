@@ -1,0 +1,321 @@
+{
+  "info": {
+    "_postman_id": "facesdk-documentreader-docker-0001",
+    "name": "FaceSDK DocumentReader",
+    "description": "FaceSDK DocumentReader API (Linux / Docker).\n\nbaseUrl defaults to port 8082.\nLicense: license key via text/plain or JSON; check capabilities with GET /api/v1/licenseStatus (Recognition / Liveness).\n\nScan options are a keep-list: lang, checks (sharp/glare/cover), checksStrict, verifyStrict, photo.cropped, fine.mergeNames, fine.qa.minDpi/maxTilt/margin.\nchecks picks which of the three gates run; bounds, perspective and resolution always come back from the fine.qa thresholds, and an empty list sends no QA block (the engine then uses its own built-in checks).\nSend them under \"options\" (or at the request root). \"options\": {} - or no options at all - runs the full default scan: identity fields plus authenticity, all visual fields, all languages, image QA on sharp + glare + cover.\nAuthenticity needs no request flag; it runs whenever the license includes Liveness. The old response block (OCR/MRZ/Barcode/ImageQuality/Authenticity) and any other unknown key are ignored.\nAll routes are under /api/* (no version segment in the path).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:8082"
+    },
+    {
+      "key": "imageB64",
+      "value": ""
+    },
+    {
+      "key": "image2B64",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Shared",
+      "item": [
+        {
+          "name": "Health",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/health"
+          }
+        },
+        {
+          "name": "Version",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/backend",
+            "description": "Product / sdk_version / backend (cpu)."
+          }
+        },
+        {
+          "name": "Machine code",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/license/device-id"
+          }
+        },
+        {
+          "name": "License status",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/licenseStatus",
+            "description": "Returns licensed, levelName/label (e.g. Recognition + Liveness), recognition, authenticity flags."
+          }
+        },
+        {
+          "name": "Activate (license key text)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "text/plain"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "PASTE_YOUR_LICENSE_KEY_HERE"
+            },
+            "url": "{{baseUrl}}/api/v1/license/activate",
+            "description": "Preferred: paste the bare base64 license key (same content as license.txt)."
+          }
+        },
+        {
+          "name": "Activate (JSON)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"license\": \"PASTE_YOUR_LICENSE_KEY_HERE\"\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/license/activate"
+          }
+        },
+        {
+          "name": "Activate (form-data)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "license",
+                  "type": "text",
+                  "value": "PASTE_YOUR_LICENSE_KEY_HERE"
+                }
+              ]
+            },
+            "url": "{{baseUrl}}/api/v1/license/activate",
+            "description": "form-data license text, or a file part named license."
+          }
+        }
+      ]
+    },
+    {
+      "name": "DocumentReader",
+      "item": [
+        {
+          "name": "Document process (one image) (JSON)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"images\": [\n    {\n      \"image\": \"{{imageB64}}\"\n    }\n  ],\n  \"options\": {}\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/documents/process",
+            "description": "Single page (front). \"options\": {} is the full default scan - identity fields plus authenticity when the license includes Liveness. Set collection variable imageB64 to a base64 JPEG/PNG."
+          }
+        },
+        {
+          "name": "Document process (form-data)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "images",
+                  "type": "file",
+                  "src": "/path/to/front.jpg"
+                },
+                {
+                  "key": "images",
+                  "type": "file",
+                  "src": "/path/to/back.jpg"
+                },
+                {
+                  "key": "options",
+                  "type": "text",
+                  "value": "{}"
+                }
+              ]
+            },
+            "url": "{{baseUrl}}/api/v1/documents/process",
+            "description": "multipart/form-data file upload; same path as JSON. The options part is a JSON string - use {} for the full default scan."
+          }
+        },
+        {
+          "name": "Document process (two images) (JSON)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"images\": [\n    {\n      \"image\": \"{{imageB64}}\",\n      \"page_idx\": 0\n    },\n    {\n      \"image\": \"{{image2B64}}\",\n      \"page_idx\": 1\n    }\n  ],\n  \"options\": {}\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/documents/process",
+            "description": "Front + back, full default scan. Set imageB64 (page 0) and image2B64 (page 1) to base64 JPEG/PNG."
+          }
+        },
+        {
+          "name": "Document process (tuned options) (JSON)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"images\": [\n    {\n      \"image\": \"{{imageB64}}\",\n      \"page_idx\": 0\n    },\n    {\n      \"image\": \"{{image2B64}}\",\n      \"page_idx\": 1\n    }\n  ],\n  \"rfid\": \"\",\n  \"options\": {\n    \"lang\": [\n      \"en\"\n    ],\n    \"checks\": [\n      \"sharp\",\n      \"glare\",\n      \"cover\"\n    ],\n    \"checksStrict\": false,\n    \"verifyStrict\": false,\n    \"photo\": {\n      \"cropped\": false\n    },\n    \"fine\": {\n      \"mergeNames\": true,\n      \"qa\": {\n        \"minDpi\": 150,\n        \"maxTilt\": 10,\n        \"margin\": 0\n      }\n    }\n  }\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/documents/process",
+            "description": "Every public option at once, with its default value, so you can edit one and re-send: English-only OCR (lang), the three image QA gates (checks), the two strict switches, photo.cropped for an already edge-cropped image, and the fine block (mergeNames plus the QA thresholds minDpi / maxTilt / margin). Delete any key to fall back to its default."
+          }
+        },
+        {
+          "name": "Document recognition (JSON)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"images\": [\n    {\n      \"image\": \"{{imageB64}}\",\n      \"page_idx\": 0\n    },\n    {\n      \"image\": \"{{image2B64}}\",\n      \"page_idx\": 1\n    }\n  ]\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/documents/recognize",
+            "description": "OCR / MRZ / barcode / image quality only. Authenticity is always off. Keep-list options are honoured here too; the old response flag block is ignored."
+          }
+        },
+        {
+          "name": "Document recognition (form-data)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "images",
+                  "type": "file",
+                  "src": "/path/to/front.jpg"
+                },
+                {
+                  "key": "images",
+                  "type": "file",
+                  "src": "/path/to/back.jpg"
+                }
+              ]
+            },
+            "url": "{{baseUrl}}/api/v1/documents/recognize",
+            "description": "multipart/form-data; OCR / MRZ / barcode only."
+          }
+        },
+        {
+          "name": "Document liveness (JSON)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"images\": [\n    {\n      \"image\": \"{{imageB64}}\",\n      \"page_idx\": 0\n    },\n    {\n      \"image\": \"{{image2B64}}\",\n      \"page_idx\": 1\n    }\n  ]\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/documents/liveness",
+            "description": "Authenticity / security only. OCR / MRZ / barcode are always off. Keep-list options are honoured here too; the old response flag block is ignored."
+          }
+        },
+        {
+          "name": "Document liveness (form-data)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "images",
+                  "type": "file",
+                  "src": "/path/to/front.jpg"
+                },
+                {
+                  "key": "images",
+                  "type": "file",
+                  "src": "/path/to/back.jpg"
+                }
+              ]
+            },
+            "url": "{{baseUrl}}/api/v1/documents/liveness",
+            "description": "multipart/form-data; authenticity / security only."
+          }
+        },
+        {
+          "name": "General process (JSON)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"image\": \"{{imageB64}}\",\n  \"options\": {}\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/documents/general"
+          }
+        },
+        {
+          "name": "General process (form-data)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "image",
+                  "type": "file",
+                  "src": "/path/to/image.jpg"
+                }
+              ]
+            },
+            "url": "{{baseUrl}}/api/v1/documents/general",
+            "description": "multipart/form-data file upload; same path as JSON."
+          }
+        }
+      ]
+    }
+  ]
+}

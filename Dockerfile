@@ -1,27 +1,29 @@
-FROM ubuntu:20.04
+# DocumentReader-Linux — Linux SDK + Docker (same repo)
+# Native libs are linux/amd64; image runs on any Docker host (Win/Mac/Linux).
+# Before build: download Drive folder contents into ./lib/cpu/ (see lib/README.md)
+# Bookworm is glibc 2.36; libDocumentReaderSDK.so needs GLIBC_2.38+ (Debian Trixie).
+FROM --platform=linux/amd64 python:3.12-slim-trixie
 
-# Set the timezone of the container
-ENV CONTAINER_TIMEZONE=UTC
-RUN ln -snf /usr/share/zoneinfo/$CONTAINER_TIMEZONE /etc/localtime && echo $CONTAINER_TIMEZONE > /etc/timezone
+RUN apt-get update -y && apt-get install -y --no-install-recommends \
+        libpcsclite1 psmisc curl util-linux e2fsprogs \
+    && rm -rf /var/lib/apt/lists/*
 
-# Create directory for the application
-RUN mkdir -p /home/id_ocr
+WORKDIR /root/docsdk
 
-# Set the working directory
-WORKDIR /home/id_ocr
+COPY requirements.txt .
+RUN pip3 install --no-cache-dir -r requirements.txt
 
-# Copy the application files into the container
-COPY . .
+COPY app.py sdk.py license_ux.py http_body.py run.sh ./
+COPY lib ./lib/
 
-# Make the scripts executable
-RUN chmod +x install.sh run_demo.sh
+ENV LICENSE=/root/docsdk/license.txt
+ENV LD_LIBRARY_PATH=/root/docsdk/lib/cpu
+# Listen on product API port 8082 (same as host publish)
+ENV PORT=8082
+RUN chmod +x ./run.sh \
+    && test -f ./lib/cpu/libDocumentReaderSDK.so \
+    && test -f ./lib/cpu/libdoc-eng.so \
+    && test -f ./lib/cpu/documentsdk_models.dat
 
-# Run the install.sh script to perform any installation tasks
-RUN apt-get update && apt-get install -y sudo
-RUN ./install.sh
-
-# Expose port 8000(flask), 7860(gradio)
-EXPOSE 8000 7860
-
-# Set the default command to run the application
-ENTRYPOINT ["./run_demo.sh"]
+CMD ["./run.sh"]
+EXPOSE 8082
