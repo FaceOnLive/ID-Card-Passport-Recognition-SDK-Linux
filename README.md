@@ -25,6 +25,34 @@ Self-hosted identity checks for AI agents via MCP and REST.
 
 # FaceOnLive ID Card, Passport & Driver License Recognition SDK for Linux — OCR, MRZ & Document Liveness
 
+<!-- faceonlive-overview:start -->
+<p align="center">
+<img src="https://img.shields.io/badge/platform-Linux-7A5BC4?style=flat-square&logo=linux&logoColor=white" alt="badge">
+<img src="https://img.shields.io/badge/runs-100%25_offline-2A1E3D?style=flat-square" alt="badge">
+<img src="https://img.shields.io/badge/by-FaceOnLive-EC8A3A?style=flat-square" alt="badge">
+</p>
+
+On-premise **ID card, passport and driver license recognition server for Linux**: OCR, MRZ reading and ID document liveness detection behind a REST API, fully offline.
+
+| | |
+| --- | --- |
+| **Platform** | Linux |
+| **Integration** | REST API · Python |
+| **Deployment** | On-premise server — your hardware, your network |
+| **Website** | [faceonlive.com](https://faceonlive.com) · [solutions.faceonlive.si](https://solutions.faceonlive.si) |
+
+### Highlights
+
+- **Document recognition** — ID cards, passports and driver licenses
+- **Data extraction** — OCR, MRZ, barcode and QR fields
+- **ID document liveness** — screening for copies and screen replays
+- **Private by design** — offline, no cloud calls; documents stay on your device or server
+
+### Use cases
+
+eKYC / KYC onboarding · bank, fintech and telecom account opening · hotel, airport and visitor registration · age-restricted sales · document fraud screening.
+<!-- faceonlive-overview:end -->
+
 ## Quick start
 
 - **Local:** download CPU runtime into `lib/cpu/` — [Start the API](#local-linux-runsh), then `./run.sh` — API on **8082**
@@ -55,30 +83,30 @@ This option runs the server directly on your machine. It requires glibc **2.38 o
 #### 1. Go to the project folder
 
 ```bash
-cd ID-Document-Recognition-LivenessDetection-Linux
+cd ID-Card-Passport-Recognition-SDK-Linux
 ```
 
 #### 2. Download the runtime
 
 The `lib/cpu/` folder is empty on GitHub because the native libraries and model files are too large to host there.
 
-1. Open the DocumentReader Linux runtime folder on Google Drive.
-2. Download every file in the folder.
+1. Download **`runtime.zip`** from [Releases](https://github.com/FaceOnLive/ID-Card-Passport-Recognition-SDK-Linux/releases).
+2. Extract it.
 3. Place the files **directly** in `lib/cpu/`, not in a subfolder.
 
 Your project should look like this:
 
 ```text
-ID-Document-Recognition-LivenessDetection-Linux/
+ID-Card-Passport-Recognition-SDK-Linux/
 └── lib/
     └── cpu/
         ├── libDocumentReaderSDK.so
         ├── libdoc-eng.so
         ├── documentsdk_models.dat
-        └── ... (remaining files from Google Drive)
+        └── ... (remaining runtime files)
 ```
 
-> ⚠️ If Google Drive gives you a zip, extract it and move the files up so you don't end up with `lib/cpu/SomeFolder/libDocumentReaderSDK.so`.
+> ⚠️ If the archive nests the files in a folder, move them up so you don't end up with `lib/cpu/SomeFolder/libDocumentReaderSDK.so`.
 
 #### 3. Install dependencies and run
 
